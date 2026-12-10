@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
+use arke_core::filetype::{FileKind, file_kind};
 use arke_core::{Entry, NavKind, SearchHit, Selection};
 use gpui::{App, Context, KeyDownEvent, MouseDownEvent, Pixels, ScrollStrategy, Window};
 
@@ -684,6 +685,18 @@ impl Explorer {
         }
         if is_dir {
             self.navigate(path, NavKind::New, cx);
+        } else if self.photos_active()
+            && self
+                .view()
+                .and_then(|view| view.get(ix).map(|entry| file_kind(entry)))
+                == Some(FileKind::Image)
+        {
+            if self.current_cursor() != Some(ix) {
+                self.move_cursor_to(ix, cx);
+            }
+            if !self.quick_look.open {
+                self.toggle_quick_look(cx);
+            }
         } else {
             self.open_file(path, cx);
         }
